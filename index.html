@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>我们的教室 · 3D 自由视角</title>
+<style>
+  :root{
+    --ink:#1d2938;
+    --ink-soft:#526173;
+    --paper:rgba(252,249,240,.9);
+    --paper-solid:#fcf9f0;
+    --line:rgba(255,255,255,.72);
+    --blue:#1f4d91;
+    --red:#c3261d;
+    --shadow:0 14px 36px rgba(14,30,52,.22);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#cfe2f3;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",system-ui,sans-serif}
+  body{-webkit-user-select:none;user-select:none}
+  button{font-family:inherit}
+  #scene{position:fixed;inset:0}
+  #scene canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+  #scene canvas.dragging{cursor:grabbing}
+  .vignette{position:fixed;inset:0;pointer-events:none;z-index:2;
+    background:
+      radial-gradient(ellipse at 50% 42%,rgba(255,255,255,0) 48%,rgba(10,20,38,.18) 100%),
+      linear-gradient(180deg,rgba(8,18,32,.18) 0%,rgba(8,18,32,0) 18%,rgba(8,18,32,0) 80%,rgba(8,18,32,.18) 100%);
+  }
+  .fade{position:fixed;inset:0;background:#0d1622;opacity:0;pointer-events:none;transition:opacity .16s ease;z-index:9}
+  .fade.on{opacity:1}
+
+  .topbar{position:fixed;left:0;right:0;top:0;z-index:5;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:18px 20px;pointer-events:none}
+  .brand{pointer-events:auto;max-width:min(58vw,440px);padding:12px 16px 13px;border-radius:16px;background:var(--paper);border:1px solid var(--line);box-shadow:var(--shadow);backdrop-filter:blur(14px) saturate(1.15);-webkit-backdrop-filter:blur(14px) saturate(1.15)}
+  .brand .eyebrow{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--red);margin-bottom:5px}
+  .brand .eyebrow::before{content:"";width:16px;height:2px;background:var(--red);border-radius:2px}
+  .brand h1{margin:0;font-size:22px;line-height:1.15;letter-spacing:.04em;color:var(--ink)}
+  .brand p{margin:4px 0 0;font-size:12px;line-height:1.5;color:var(--ink-soft);letter-spacing:.02em}
+  .views{pointer-events:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px;padding:9px;border-radius:16px;background:var(--paper);border:1px solid var(--line);box-shadow:var(--shadow);backdrop-filter:blur(14px) saturate(1.15);-webkit-backdrop-filter:blur(14px) saturate(1.15);max-width:min(62vw,610px)}
+  .views button{border:0;border-radius:10px;padding:9px 12px;background:rgba(31,77,145,.08);color:var(--ink);font-size:13px;font-weight:700;letter-spacing:.03em;cursor:pointer;transition:transform .18s ease,background .18s ease,color .18s ease,box-shadow .18s ease}
+  .views button:hover{background:rgba(31,77,145,.16);transform:translateY(-1px)}
+  .views button:active{transform:translateY(0)}
+  .views button.primary{background:var(--blue);color:#fff;box-shadow:0 5px 14px rgba(31,77,145,.28)}
+  .views button.primary:hover{background:#2760b2}
+  .views button.accent{background:var(--red);color:#fff;box-shadow:0 5px 14px rgba(195,38,29,.24)}
+  .views button.accent:hover{background:#d9382d}
+  .views button.active{background:var(--red);color:#fff}
+  .views button[data-view=reset]{background:transparent;border:1px solid rgba(29,41,56,.18)}
+
+  .hud{position:fixed;left:20px;bottom:18px;z-index:5;pointer-events:none;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+  .hint{pointer-events:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 13px;border-radius:14px;background:var(--paper);border:1px solid var(--line);box-shadow:var(--shadow);color:var(--ink-soft);font-size:12px;line-height:1.45;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .hint b{color:var(--ink)}
+  .hint .mobile{display:none}
+  kbd{display:inline-block;min-width:22px;padding:2px 6px;border-radius:5px;border:1px solid rgba(29,41,56,.2);border-bottom-width:2px;background:rgba(255,255,255,.6);color:var(--ink);font:700 11px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-align:center}
+  .badge{pointer-events:auto;display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;background:rgba(195,38,29,.92);color:#fff;font-size:11px;font-weight:700;letter-spacing:.08em;box-shadow:0 6px 18px rgba(195,38,29,.28)}
+  .badge::before{content:"";width:6px;height:6px;border-radius:50%;background:#ffe6a6;box-shadow:0 0 8px #ffe6a6}
+  .credit{font-size:10px;color:rgba(255,255,255,.72);text-shadow:0 1px 3px rgba(0,0,0,.45);letter-spacing:.03em}
+
+  .dpad{position:fixed;left:18px;bottom:92px;z-index:6;display:none;width:148px;height:148px;pointer-events:none}
+  .dpad .pad{position:absolute;inset:0;border-radius:50%;background:rgba(252,249,240,.2);border:1px solid rgba(255,255,255,.38);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 12px 30px rgba(8,18,32,.22)}
+  .dpad button{position:absolute;width:46px;height:46px;border:1px solid rgba(255,255,255,.54);border-radius:14px;background:rgba(252,249,240,.86);color:var(--ink);font-size:18px;font-weight:800;line-height:1;pointer-events:auto;box-shadow:0 5px 14px rgba(8,18,32,.18);cursor:pointer;touch-action:none}
+  .dpad button:active{background:var(--blue);color:#fff}
+  .dpad .up{left:51px;top:4px}.dpad .down{left:51px;bottom:4px}.dpad .left{left:4px;top:51px}.dpad .right{right:4px;top:51px}
+  .dpad .mid{position:absolute;left:62px;top:62px;width:24px;height:24px;border-radius:50%;background:rgba(31,77,145,.34);border:1px solid rgba(255,255,255,.5);pointer-events:none}
+
+  .loader{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#f8f3e6 0%,#dfe9f2 58%,#c8d9e8 100%);transition:opacity .55s ease,visibility .55s ease}
+  .loader.hide{opacity:0;visibility:hidden;pointer-events:none}
+  .loader-card{text-align:center}
+  .loader-card .shuttle{width:54px;height:54px;margin:0 auto 16px;border-radius:16px;background:linear-gradient(145deg,#1f4d91,#2d6fc0);position:relative;box-shadow:0 14px 30px rgba(31,77,145,.26);animation:float 1.9s ease-in-out infinite}
+  .loader-card .shuttle::before{content:"";position:absolute;left:11px;right:11px;top:22px;height:10px;border-radius:5px;background:#fcf9f0}
+  .loader-card .shuttle::after{content:"";position:absolute;left:17px;right:17px;top:14px;height:4px;border-radius:2px;background:rgba(252,249,240,.58)}
+  @keyframes float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}
+  .loader-card h2{margin:0;font-size:20px;letter-spacing:.08em;color:#1d2938}
+  .loader-card p{margin:8px 0 0;color:#526173;font-size:12px;letter-spacing:.05em}
+  .loader-card .bar{width:180px;height:4px;margin:16px auto 0;border-radius:4px;background:rgba(31,77,145,.12);overflow:hidden}
+  .loader-card .bar i{display:block;width:40%;height:100%;border-radius:4px;background:linear-gradient(90deg,#1f4d91,#c3261d);animation:load 1.2s ease-in-out infinite}
+  @keyframes load{0%{transform:translateX(-120%)}100%{transform:translateX(320%)}}
+
+  @media (pointer:coarse){
+    .dpad{display:block}
+    .hud{bottom:22px}
+    .hint .desktop{display:none}
+    .hint .mobile{display:inline}
+    .topbar{padding:10px;gap:8px}
+    .brand{padding:9px 12px;border-radius:13px}
+    .brand h1{font-size:17px}
+    .brand p{font-size:11px}
+    .brand .eyebrow{font-size:10px}
+    .views{padding:6px;gap:5px;max-width:54vw;border-radius:13px}
+    .views button{padding:7px 9px;font-size:12px;border-radius:8px}
+    .credit{display:none}
+  }
+  @media (max-width:760px){
+    .brand p{display:none}
+    .topbar{flex-direction:column;align-items:flex-start;gap:8px}
+    .views{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;width:calc(100vw - 20px);max-width:calc(100vw - 20px)}
+    .views button{padding:7px 4px;font-size:12px;width:100%}
+    .hint{font-size:11px}
+  }
+  @media (prefers-reduced-motion:reduce){ .loader-card .shuttle,.loader-card .bar i{animation:none} }
+</style>
+</head>
+<body>
+<div id="scene" aria-label="3D 教室场景"></div>
+<div class="vignette"></div>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="eyebrow">2024 · 元旦</div>
+    <h1>我们的教室</h1>
+    <p>3D 自由视角 · 没有人物，只有我们熟悉的教室</p>
+  </div>
+  <div class="views" role="group" aria-label="视角切换">
+    <button class="primary" data-view="back">后排</button>
+    <button data-view="front">讲台</button>
+    <button data-view="left">左窗</button>
+    <button data-view="right">右窗</button>
+    <button data-view="rear">后墙</button>
+    <button class="accent" id="auto">自动环视</button>
+    <button data-view="reset">重置</button>
+  </div>
+</div>
+
+<div class="hud">
+  <span class="badge">元旦快乐</span>
+  <div class="hint">
+    <span class="desktop"><b>拖动</b> 转头 · <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 走动 · <b>滚轮</b> 变焦 · <b>双指</b> 缩放</span>
+    <span class="mobile">单指<b>拖动</b>转头 · 左下角<b>方向键</b>走动 · 双指<b>缩放</b></span>
+  </div>
+  <div class="credit">先做了自由视角版本 · 人物暂不加入</div>
+</div>
+
+<div class="dpad" aria-label="移动方向" aria-hidden="true">
+  <div class="pad"></div>
+  <button class="up" data-move="forward" aria-label="前进">▲</button>
+  <button class="down" data-move="back" aria-label="后退">▼</button>
+  <button class="left" data-move="left" aria-label="左移">◀</button>
+  <button class="right" data-move="right" aria-label="右移">▶</button>
+  <div class="mid"></div>
+</div>
+
+<div class="fade" id="fade"></div>
+<div class="loader" id="loader">
+  <div class="loader-card">
+    <div class="shuttle"></div>
+    <h2>正在生成教室</h2>
+    <p>黑板、文化墙、窗帘和课桌马上就好</p>
+    <div class="bar"><i></i></div>
+  </div>
+</div>
+
+<script src="./vendor/three.min.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
