@@ -20,7 +20,7 @@
   });
 
   /* ---------- 小工具 ---------- */
-  var seed = 20241231;
+  var seed = 20271231;
   function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
   function rr(a, b) { return a + (b - a) * rnd(); }
   function pick(arr) { return arr[Math.floor(rnd() * arr.length)]; }
@@ -319,7 +319,7 @@
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText('元旦快乐', 430, 230);
     ctx.font = 'bold 86px "KaiTi","STKaiti","FangSong","SimSun",serif';
-    ctx.fillText('2024', 920, 200);
+    ctx.fillText('2027', 920, 200);
     ctx.font = '56px "KaiTi","STKaiti","FangSong","SimSun",serif';
     ctx.fillText('新年快乐', 940, 310);
     // 星星和小爱心
@@ -337,7 +337,7 @@
     // 粉笔槽上的小字
     ctx.font = '30px "KaiTi","SimSun",serif';
     ctx.fillStyle = 'rgba(245,235,205,.5)';
-    ctx.fillText('—— 致我们的2024', 640, 470);
+    ctx.fillText('—— 致我们的2027', 640, 470);
   });
 
   /* 电视屏幕 */
@@ -372,7 +372,7 @@
     ctx.fillText('元旦联欢', w / 2, 245);
     ctx.fillStyle = '#f7f2e6';
     ctx.font = 'bold 46px "Microsoft YaHei","SimHei",sans-serif';
-    ctx.fillText('2024 · 我们的教室', w / 2, 348);
+    ctx.fillText('2027 · 我们的教室', w / 2, 348);
     ctx.fillStyle = 'rgba(255,255,255,.75)';
     ctx.font = '26px "Microsoft YaHei","SimHei",sans-serif';
     ctx.fillText('HAPPY NEW YEAR', w / 2, 405);
@@ -411,7 +411,7 @@
       ctx.textBaseline = 'middle';
       if (kind === 'left') {
         ctx.font = 'bold 72px "Times New Roman",serif';
-        ctx.fillText('2024', w / 2, 92);
+        ctx.fillText('2027', w / 2, 92);
         vtext(ctx, '欢度元旦', w / 2, 200, 84, '#f8da82', 102, '"KaiTi","STKaiti","SimSun",serif');
       } else {
         vtext(ctx, '马到成功', w / 2, 130, 86, '#f8da82', 110, '"KaiTi","STKaiti","SimSun",serif');
@@ -547,7 +547,7 @@
     ctx.fillText('逐梦远航', w / 2, 912);
     ctx.fillStyle = 'rgba(255,255,255,.6)';
     ctx.font = '24px "Microsoft YaHei",sans-serif';
-    ctx.fillText('2024 · 一起出发', w / 2, 668);
+    ctx.fillText('2027 · 一起出发', w / 2, 668);
   });
 
   /* 绿色学习园地 */
@@ -606,7 +606,7 @@
     ctx.fillStyle = 'rgba(255,245,220,.9)';
     ctx.fillRect(86, 640, w - 172, 7);
     ctx.font = 'bold 54px "Microsoft YaHei","SimHei",sans-serif';
-    ctx.fillText('2024', w / 2, 760);
+    ctx.fillText('2027', w / 2, 760);
     ctx.font = '34px "KaiTi","SimSun",serif';
     ctx.fillText('一起向未来', w / 2, 850);
     ctx.fillStyle = 'rgba(255,221,140,.55)';
@@ -746,7 +746,7 @@
     ctx.fillStyle = '#ffe18b';
     ctx.font = '900 112px "KaiTi","STKaiti","SimSun",serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('2024 元旦联欢', w / 2, h / 2 + 6);
+    ctx.fillText('2027 元旦联欢', w / 2, h / 2 + 6);
   });
 
   /* ---------- 材质 ---------- */
